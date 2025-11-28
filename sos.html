@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ο Χάρτης της Επιβίωσης του Ιουστινιανού</title>
+    <!-- Δημιουργός: Χαράλαμπος Διαμαντής - https://daskalemata.weebly.com/ -->
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #2a4b8c);
+            color: #f0f0f0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #ffd700;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #cccccc;
+            max-width: 800px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+        
+        .creator-info {
+            margin-top: 15px;
+            font-size: 0.9rem;
+            color: #aaaaaa;
+            font-style: italic;
+        }
+        
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .status-panel {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .status-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #ffd700;
+            text-align: center;
+        }
+        
+        .resources-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .resource {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .resource:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .resource-name {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #ffd700;
+        }
+        
+        .resource-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+        
+        .events-panel {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 10px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .events-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #ffd700;
+            text-align: center;
+        }
+        
+        .event {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 15px;
+            animation: pulse 2s infinite;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(255, 215, 0, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0); }
+        }
+        
+        .event-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #ffd700;
+            font-size: 1.3rem;
+        }
+        
+        .event-description {
+            margin-bottom: 20px;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+        
+        .choices {
+            display: grid;
+            gap: 12px;
+            margin-top: auto;
+        }
+        
+        .choice {
+            padding: 15px;
+            background: #2a4b8c;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            text-align: left;
+        }
+        
+        .choice:hover {
+            background: #3a5b9c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .results-panel {
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 10px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .results-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: #ffd700;
+            text-align: center;
+        }
+        
+        .results-container {
+            max-height: 300px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+        
+        .result-item {
+            margin-bottom: 12px;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            line-height: 1.5;
+        }
+        
+        .positive {
+            color: #6bff6b;
+            border-left: 4px solid #6bff6b;
+        }
+        
+        .negative {
+            color: #ff6b6b;
+            border-left: 4px solid #ff6b6b;
+        }
+        
+        .year-display {
+            text-align: center;
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #ffd700;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .restart-btn {
+            display: block;
+            margin: 25px auto;
+            padding: 15px 40px;
+            background: #ffd700;
+            color: #1a2a6c;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .restart-btn:hover {
+            background: #ffed4e;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            padding: 15px;
+            color: #aaaaaa;
+            font-size: 0.9rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Scrollbar styling */
+        .results-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .results-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+        
+        .results-container::-webkit-scrollbar-thumb {
+            background: #ffd700;
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .game-area {
+                grid-template-columns: 1fr;
+            }
+            
+            .resources-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .choice {
+                font-size: 0.9rem;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Ο Χάρτης της Επιβίωσης του Ιουστινιανού</h1>
+            <p class="subtitle">Πάρε τις σωστές αποφάσεις για να ανακαταλάβεις τη Δύση χωρίς να εγκαταλείψεις την Ανατολή! Διαχειριστείτε τους πόρους της Αυτοκρατορίας και αντιμετωπίστε τις προκλήσεις όπως ο ίδιος ο Ιουστινιανός.</p>
+            <div class="creator-info">Δημιουργός: Χαράλαμπος Διαμαντής - https://daskalemata.weebly.com/</div>
+        </header>
+        
+        <div class="year-display">Έτος: <span id="year">532</span> μ.Χ.</div>
+        
+        <div class="game-area">
+            <div class="status-panel">
+                <h2 class="status-title">Πίνακας Ελέγχου Αυτοκράτορα</h2>
+                <div class="resources-grid">
+                    <div class="resource">
+                        <div class="resource-name">Θησαυροφυλάκιο</div>
+                        <div class="resource-value" id="treasury">1000</div>
+                        <div>νομίσματα</div>
+                    </div>
+                    <div class="resource">
+                        <div class="resource-name">Στρατιωτική Δύναμη</div>
+                        <div class="resource-value" id="military">100</div>
+                        <div>μονάδες</div>
+                    </div>
+                    <div class="resource">
+                        <div class="resource-name">Δημόσια Υποστήριξη</div>
+                        <div class="resource-value" id="support">100</div>
+                        <div>%</div>
+                    </div>
+                    <div class="resource">
+                        <div class="resource-name">Ασφάλεια Ανατολής</div>
+                        <div class="resource-value" id="eastSecurity">100</div>
+                        <div>%</div>
+                    </div>
+                    <div class="resource">
+                        <div class="resource-name">Ασφάλεια Βορρά</div>
+                        <div class="resource-value" id="northSecurity">100</div>
+                        <div>%</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="events-panel">
+                <h2 class="events-title">Προκλήσεις της Αυτοκρατορίας</h2>
+                <div id="current-event">
+                    <div class="event">
+                        <div class="event-title">Προσφυγή από τον Βελισάριο</div>
+                        <p class="event-description">Ο στρατηγός Βελισάριος ζητά στρατιωτική ενίσχυση για την εκστρατεία εναντίον των Βανδάλων στην Αφρική. Τι θα κάνετε;</p>
+                        <div class="choices">
+                            <button class="choice" onclick="makeDecision(0)">Στείλτε ισχυρή εκστρατεία (40 στρατ., 300 νομ.) - Γρήγορη νίκη αλλά μεγάλο κόστος</button>
+                            <button class="choice" onclick="makeDecision(1)">Στείλτε μικρή εκστρατεία (20 στρατ., 150 νομ.) - Οικονομικότερη αλλά ριψοκίνδυνη</button>
+                            <button class="choice" onclick="makeDecision(2)">Αγνοήστε το αίτημα - Κανένα άμεσο κόστος, αλλά κίνδυνος για το εμπόριο</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="results-panel">
+            <h2 class="results-title">Αποτελέσματα των Αποφάσεών σας</h2>
+            <div class="results-container" id="results-container">
+                <div class="result-item">Καλωσορίσατε στον θρόνο! Οι αποφάσεις σας θα καθορίσουν τη μοίρα της Αυτοκρατορίας. Θα μπορέσετε να ανακαταλάβετε τη Δύση χωρίς να εγκαταλείψετε την Ανατολή;</div>
+            </div>
+        </div>
+        
+        <button class="restart-btn" onclick="restartGame()">Επανεκκίνηση Παιχνιδιού</button>
+        
+        <div class="footer">
+            Δημιουργήθηκε από: Χαράλαμπος Διαμαντής - Ιστότοπος: https://daskalemata.weebly.com/
+        </div>
+    </div>
+
+    <script>
+        // Αρχικές συνθήκες του παιχνιδιού
+        let gameState = {
+            year: 532,
+            treasury: 1000,
+            military: 100,
+            support: 100,
+            eastSecurity: 100,
+            northSecurity: 100,
+            eventHistory: [],
+            currentEvent: 0,
+            gameOver: false
+        };
+        
+        // Κατάλογος γεγονότων του παιχνιδιού
+        const events = [
+            {
+                title: "Προσφυγή από τον Βελισάριο",
+                description: "Ο στρατηγός Βελισάριος ζητά στρατιωτική ενίσχυση για την εκστρατεία εναντίον των Βανδάλων στην Αφρική. Τι θα κάνετε;",
+                choices: [
+                    {
+                        text: "Στείλτε ισχυρή εκστρατεία (40 στρατ., 300 νομ.) - Γρήγορη νίκη αλλά μεγάλο κόστος",
+                        effects: {
+                            military: -40,
+                            treasury: -300,
+                            support: +10,
+                            result: "Ο Βελισάριος νικά γρήγορα τους Βανδάλους και επιστρέφει με θρίαμβο! Η Αφρική επανέρχεται στην Αυτοκρατορία."
+                        }
+                    },
+                    {
+                        text: "Στείλτε μικρή εκστρατεία (20 στρατ., 150 νομ.) - Οικονομικότερη αλλά ριψοκίνδυνη",
+                        effects: {
+                            military: -20,
+                            treasury: -150,
+                            result: "Ο Βελισάριος καταφέρνει να νικήσει τους Βανδάλους, αλλά με μεγαλύτερες απώλειες και καθυστερήσεις. Η Αφρική ανακτάται αλλά με τίμημα."
+                        }
+                    },
+                    {
+                        text: "Αγνοήστε το αίτημα - Κανένα άμεσο κόστος, αλλά κίνδυνος για το εμπόριο",
+                        effects: {
+                            support: -15,
+                            eastSecurity: -5,
+                            result: "Οι Βάνδαλοι παραμένουν στην Αφρική, απειλώντας το εμπόριο στη Μεσόγειο. Το γόητρο της Αυτοκρατορίας υποφέρει."
+                        }
+                    }
+                ]
+            },
+            {
+                title: "Πίεση από τους Πέρσες",
+                description: "Οι Πέρσες ασκούν πίεση στα ανατολικά σύνορα, απαιτώντας χρήματα για να διατηρήσουν την ειρήνη. Πώς θα αντιδράσετε;",
+                choices: [
+                    {
+                        text: "Πληρώστε για ειρήνη (200 νομίσματα) - Εξασφαλίζει το ανατολικό μέτωπο",
+                        effects: {
+                            treasury: -200,
+                            eastSecurity: +15,
+                            result: "Οι Πέρσες ικανοποιούνται προσωρινά. Η ειρήνη στο ανατολικό σύνορο διασφαλίζεται, αλλά το κόστος είναι υψηλό."
+                        }
+                    },
+                    {
+                        text: "Αποστείλετε στρατό στα σύνορα (30 στρατ.) - Εμφάνιση δύναμης αλλά αποδυνάμωση",
+                        effects: {
+                            military: -30,
+                            eastSecurity: +10,
+                            result: "Ο στρατός σας αποθαρρύνει τους Πέρσες, αλλά αποδυναμώνει σημαντικά άλλα μέτωπα."
+                        }
+                    },
+                    {
+                        text: "Αγνοήστε τις απειλές τους - Κίνδυνος για τις ανατολικές επαρχίες",
+                        effects: {
+                            eastSecurity: -25,
+                            treasury: -15,
+                            result: "Οι Πέρσες εισβάλλουν και λεηλατούν τις ανατολικές επαρχίες. Οι κάτοικοι χάνουν την εμπιστοσύνη τους."
+                        }
+                    }
+                ]
+            },
+            {
+                title: "Επανάσταση Νίκα",
+                description: "Η ομάδα των Πρασίνων και Βενέτων εξεγείρονται στην Κωνσταντινούπολη, απαιτώντας φορολογικές ελαφρύνσεις. Πώς θα αντιμετωπίσετε την κρίση;",
+                choices: [
+                    {
+                        text: "Καταστείλετε βίαια την εξέγερση (20 στρατ.) - Γρήγορη λύση αλλά δυσαρέσκεια",
+                        effects: {
+                            military: -20,
+                            support: -20,
+                            result: "Η εξέγερση καταστέλλεται, αλλά ο λαός είναι δυσαρεστημένος με τη βία. Η ειρήνη επιστρέφει αλλά με τίμημα."
+                        }
+                    },
+                    {
+                        text: "Κάντε παραχωρήσεις (Μείωση φόρων -150 νομ.) - Ηρεμεί τον λαό αλλά εξασθενεί το θησαυροφυλάκιο",
+                        effects: {
+                            treasury: -150,
+                            support: +15,
+                            result: "Ο λαός ησυχάζει και η υποστήριξή σας αυξάνεται, αλλά το θησαυροφυλάκιο υποφέρει."
+                        }
+                    },
+                    {
+                        text: "Αγνοήστε τις απαιτήσεις τους - Κίνδυνος κλιμάκωσης",
+                        effects: {
+                            support: -25,
+                            treasury: -10,
+                            result: "Η εξέγερση κλιμακώνεται, προκαλώντας ζημιές στην πρωτεύουσα. Η εικόνα σας ως ηγέτη υπονομεύεται."
+                        }
+                    }
+                ]
+            },
+            {
+                title: "Εισβολή Βορείων Λαών",
+                description: "Βόρειοι λαοί παραβιάζουν το Δούναβη και απειλούν τις βαλκανικές επαρχίες. Ποια είναι η απάντησή σας;",
+                choices: [
+                    {
+                        text: "Αποστείλετε στρατό για άμυνα (25 στρατ.) - Αποτελεσματική άμυνα αλλά κόστος σε στρατιώτες",
+                        effects: {
+                            military: -25,
+                            northSecurity: +15,
+                            result: "Ο εχθρός αποκρούεται αποτελεσματικά και τα βόρεια σύνορα εξασφαλίζονται."
+                        }
+                    },
+                    {
+                        text: "Προσφέρετε ετήσιο φόρο τιμής (100 νομ. ανά έτος) - Εξαγοράζει την ειρήνη αλλά με οικονομικό κόστος",
+                        effects: {
+                            treasury: -100,
+                            northSecurity: +10,
+                            support: -5,
+                            result: "Οι βόρειοι λαοί αποσύρονται, αλλά τώρα περιμένουν ετήσιες πληρωμές. Ο λαός δυσαρεστείται για την 'ταπείνωση'."
+                        }
+                    },
+                    {
+                        text: "Επικεντρωθείτε σε άλλα μέτωπα - Οι βόρειες επαρχίες εκτίθενται",
+                        effects: {
+                            northSecurity: -20,
+                            treasury: -10,
+                            result: "Οι βόρειοι λαοί λεηλατούν ατιμώρητα τις βόρειες επαρχίες. Χιλιάδες άμαχοι χάνουν τα πάντα."
+                        }
+                    }
+                ]
+            },
+            {
+                title: "Οικονομική Κρίση",
+                description: "Οι μακροχρόνιοι πόλεμοι έχουν εξαντλήσει το θησαυροφυλάκιο. Πώς θα αυξήσετε τα έσοδα για να συνεχίσετε την ανάκτηση της Δύσης;",
+                choices: [
+                    {
+                        text: "Αυξήστε δραστικά τους φόρους - Γρήγορα χρήματα αλλά μεγάλη δυσαρέσκεια",
+                        effects: {
+                            treasury: +300,
+                            support: -25,
+                            result: "Το θησαυροφυλάκιο αναπληρώνεται γρήγορα, αλλά ο λαός είναι εξοργισμένος. Οι φόροι γίνονται αφόρητοι."
+                        }
+                    },
+                    {
+                        text: "Μειώστε τις στρατιωτικές δαπάνες - Οικονομία αλλά με στρατιωτικό κίνδυνο",
+                        effects: {
+                            military: -30,
+                            treasury: +100,
+                            result: "Οι στρατιωτικοί πόροι μειώνονται σημαντικά, εξασθενίζοντας την άμυνα της αυτοκρατορίας σε όλα τα μέτωπα."
+                        }
+                    },
+                    {
+                        text: "Δανειστείτε από την Εκκλησία - Προσωρινή ανάσα αλλά πολιτικές επιπτώσεις",
+                        effects: {
+                            treasury: +200,
+                            support: -15,
+                            result: "Βρίσκετε προσωρινή οικονομική ανάσα, αλλά δημιουργείτε ένταση με την Εκκλησία που θα έχει μακροχρόνιες συνέπειες."
+                        }
+                    }
+                ]
+            }
+        ];
+        
+        // Ενημέρωση της οθόνης με την τρέχουσα κατάσταση του παιχνιδιού
+        function updateDisplay() {
+            document.getElementById('year').textContent = gameState.year;
+            document.getElementById('treasury').textContent = gameState.treasury;
+            document.getElementById('military').textContent = gameState.military;
+            document.getElementById('support').textContent = gameState.support;
+            document.getElementById('eastSecurity').textContent = gameState.eastSecurity;
+            document.getElementById('northSecurity').textContent = gameState.northSecurity;
+            
+            // Εμφάνιση του τρέχοντος γεγονότος
+            if (gameState.currentEvent < events.length && !gameState.gameOver) {
+                const event = events[gameState.currentEvent];
+                let eventHTML = `
+                    <div class="event">
+                        <div class="event-title">${event.title}</div>
+                        <p class="event-description">${event.description}</p>
+                        <div class="choices">
+                `;
+                
+                event.choices.forEach((choice, index) => {
+                    eventHTML += `<button class="choice" onclick="makeDecision(${index})">${choice.text}</button>`;
+                });
+                
+                eventHTML += `</div></div>`;
+                document.getElementById('current-event').innerHTML = eventHTML;
+            } else if (gameState.gameOver) {
+                endGame();
+            }
+            
+            // Εμφάνιση των αποτελεσμάτων
+            updateResults();
+        }
+        
+        // Ενημέρωση του πλαισίου αποτελεσμάτων
+        function updateResults() {
+            let resultsHTML = '';
+            gameState.eventHistory.forEach(history => {
+                // Προσθήκη κλάσης ανάλογα με το περιεχόμενο
+                let className = 'result-item';
+                if (history.includes('νίκη') || history.includes('επιτυχία') || history.includes('θρίαμβο') || history.includes('αναπληρώνεται') || history.includes('αποκρούεται')) {
+                    className += ' positive';
+                } else if (history.includes('κίνδυνος') || history.includes('απώλειες') || history.includes('υποφέρει') || history.includes('εξοργισμένος') || history.includes('ζημιές')) {
+                    className += ' negative';
+                }
+                resultsHTML += `<div class="${className}">${history}</div>`;
+            });
+            document.getElementById('results-container').innerHTML = resultsHTML;
+            
+            // Αυτόματη κύλιση στο κάτω μέρος
+            const container = document.getElementById('results-container');
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        // Λήψη απόφασης από τον παίκτη
+        function makeDecision(choiceIndex) {
+            if (gameState.gameOver) return;
+            
+            const event = events[gameState.currentEvent];
+            const choice = event.choices[choiceIndex];
+            
+            // Εφαρμογή των επιπτώσεων της επιλογής
+            if (choice.effects.treasury) gameState.treasury += choice.effects.treasury;
+            if (choice.effects.military) gameState.military += choice.effects.military;
+            if (choice.effects.support) gameState.support += choice.effects.support;
+            if (choice.effects.eastSecurity) gameState.eastSecurity += choice.effects.eastSecurity;
+            if (choice.effects.northSecurity) gameState.northSecurity += choice.effects.northSecurity;
+            
+            // Προσθήκη του αποτελέσματος στο ιστορικό
+            gameState.eventHistory.push(choice.effects.result);
+            
+            // Μετάβαση στο επόμενο γεγονός
+            gameState.currentEvent++;
+            gameState.year += 2;
+            
+            // Έλεγχος συνθηκών τέλους παιχνιδιού
+            checkGameOver();
+            
+            // Ενημέρωση της οθόνης
+            updateDisplay();
+        }
+        
+        // Έλεγχος αν το παιχνίδι έχει τελειώσει
+        function checkGameOver() {
+            // Έλεγχος για οριακές συνθήκες
+            if (gameState.treasury <= 0 || gameState.military <= 10 || gameState.support <= 10 || 
+                gameState.eastSecurity <= 10 || gameState.northSecurity <= 10) {
+                gameState.gameOver = true;
+                let failureReason = "";
+                if (gameState.treasury <= 0) failureReason = "οικονομική κατάρρευση";
+                else if (gameState.military <= 10) failureReason = "στρατιωτική εξασθένιση";
+                else if (gameState.support <= 10) failureReason = "λαϊκή εξέγερση";
+                else if (gameState.eastSecurity <= 10) failureReason = "Περσική κατάκτηση";
+                else failureReason = "βαρβαρική εισβολή";
+                
+                gameState.eventHistory.push(`<span class="negative">Η Αυτοκρατορία έχει καταρρεύσει λόγω ${failureReason}! Οι αποφάσεις σας οδήγησαν σε μη αναστρέψιμη παρακμή.</span>`);
+            } else if (gameState.currentEvent >= events.length) {
+                gameState.gameOver = true;
+                
+                // Υπολογισμός τελικής βαθμολογίας
+                const score = gameState.treasury + gameState.military * 10 + gameState.support * 5 + 
+                             gameState.eastSecurity * 3 + gameState.northSecurity * 3;
+                
+                let finalMessage = "";
+                if (score > 1000) {
+                    finalMessage = "<span class='positive'>Εξαιρετική διακυβέρνηση! Η Αυτοκρατορία είναι ισχυρότερη από ποτέ! Ανακαταλάβατε τη Δύση διατηρώντας την Ανατολή ασφαλή, ακολουθώντας τα βήματα του Ιουστινιανού!</span>";
+                } else if (score > 600) {
+                    finalMessage = "Καλή διακυβέρνηση. Η Αυτοκρατορία είναι σταθερή, αν και με ορισμένες αδυναμίες. Μερικές επαρχίες χάθηκαν αλλά η πυρήνας παραμένει ισχυρός.";
+                } else {
+                    finalMessage = "<span class='negative'>Η Αυτοκρατορία αντιμετωπίζει σοβαρά προβλήματα. Οι αποφάσεις σας είχαν αρνητικές μακροχρόνιες συνέπειες. Η ανάκτηση της Δύσης κόστισε πολύ στην Ανατολή.</span>";
+                }
+                
+                gameState.eventHistory.push(finalMessage);
+                gameState.eventHistory.push(`Τελική Βαθμολογία: ${score}`);
+                
+                // Σύγκριση με τον Θεοδόσιο
+                const comparison = score > 700 ? 
+                    "Σε αντίθεση με τον Θεοδόσιο που χώρισε την Αυτοκρατορία, εσείς προσπαθήσατε να την επανενώσετε." :
+                    "Όπως ο Θεοδόσιος, αναγκαστήκατε να εγκαταλείψετε ορισμένες περιοχές για να διατηρήσετε την Αυτοκρατορία.";
+                gameState.eventHistory.push(comparison);
+            }
+        }
+        
+        // Τέλος παιχνιδιού
+        function endGame() {
+            document.getElementById('current-event').innerHTML = `
+                <div class="event">
+                    <div class="event-title">Τέλος Παιχνιδιού</div>
+                    <p class="event-description">Η περίοδος διακυβέρνησής σας έχει ολοκληρωθεί. Κοιτάξτε τα αποτελέσματα των αποφάσεών σας παρακάτω. Πατήστε "Επανεκκίνηση" για να δοκιμάσετε διαφορετικές στρατηγικές.</p>
+                    <div class="choices">
+                        <button class="choice" onclick="restartGame()">Επανεκκίνηση Παιχνιδιού</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Επανεκκίνηση του παιχνιδιού
+        function restartGame() {
+            gameState = {
+                year: 532,
+                treasury: 1000,
+                military: 100,
+                support: 100,
+                eastSecurity: 100,
+                northSecurity: 100,
+                eventHistory: [],
+                currentEvent: 0,
+                gameOver: false
+            };
+            updateDisplay();
+        }
+        
+        // Αρχικοποίηση του παιχνιδιού
+        window.onload = function() {
+            updateDisplay();
+        };
+    </script>
+</body>
+</html>
